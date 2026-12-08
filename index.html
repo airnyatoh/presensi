@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E-Presensi Pemerintah Desa Air Nyatoh</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2E9E27" />
+  <link rel="apple-touch-icon" href="logo-pemdes.png" />
   <style>
     :root {
       --hijau-utama: #2E9E27;
@@ -627,9 +630,6 @@
     perbaruiStatusKartuWaktu();
   }, 1000);
 
-  // =====================================================================
-  // FUNGSI KOTAK DIALOG KUSTOM KETIKA SELESAI ABSEN
-  // =====================================================================
   function tampilkanDialogSelesai(kategori, detailServer) {
     const box = document.getElementById("dialogCardBox");
     const icon = document.getElementById("dialogIcon");
@@ -1311,6 +1311,7 @@
     location.reload();
   }
 
+  // Pendaftaran Service Worker PWA (Otomatis memunculkan tombol "Install App")
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js");
