@@ -20,25 +20,21 @@
     body { margin: 0; background: var(--abu-bg); color: var(--teks); padding-bottom: 30px; }
 
     .app-shell {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      background: var(--putih);
-      box-shadow: 0 0 25px rgba(0,0,0,0.06);
-      position: relative;
-      overflow-x: hidden;
+      max-width: 480px; margin: 0 auto; min-height: 100vh;
+      background: var(--putih); box-shadow: 0 0 25px rgba(0,0,0,0.06);
+      position: relative; overflow-x: hidden;
     }
 
     /* ================= HALAMAN LOGIN ================= */
     .login-header {
       background: linear-gradient(145deg, var(--hijau-gelap), var(--hijau-utama) 65%, var(--biru-tua));
-      color: var(--putih);
-      padding: 32px 20px 42px;
-      text-align: center;
-      border-bottom: 5px solid var(--kuning-emas);
-      border-radius: 0 0 28px 28px;
+      color: var(--putih); padding: 32px 20px 42px; text-align: center;
+      border-bottom: 5px solid var(--kuning-emas); border-radius: 0 0 28px 28px;
     }
-    .login-header img { width: 84px; margin-bottom: 10px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25)); }
+    .login-header img {
+      width: 86px; height: auto; margin-bottom: 10px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.28));
+    }
     .login-header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.4px; }
     .login-header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--kuning-emas); font-weight: 600; }
 
@@ -85,7 +81,7 @@
       background: #DC2626; border-radius: 50%; border: 2px solid #FFF;
     }
     .kop-desa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding-right: 32px; }
-    .kop-desa img { width: 38px; height: auto; }
+    .kop-desa img { width: 40px; height: auto; }
     .kop-text { text-align: left; line-height: 1.15; }
     .kop-text .kab { font-size: 0.65rem; font-weight: 700; color: #475569; text-transform: uppercase; }
     .kop-text .desa { font-size: 0.95rem; font-weight: 800; color: var(--hijau-gelap); }
@@ -127,11 +123,19 @@
     }
     .absen-card {
       background: var(--putih); border-radius: 16px; padding: 14px 10px; text-align: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.12); cursor: pointer; transition: transform 0.15s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12); cursor: pointer; transition: 0.2s;
+      user-select: none;
     }
     .absen-card:active { transform: scale(0.97); }
     .absen-card.masuk { border-bottom: 4px solid var(--hijau-utama); }
     .absen-card.pulang { border-bottom: 4px solid var(--biru-sungai); }
+    .absen-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.75);
+      background: #F1F5F9;
+      border-bottom: 4px solid #94A3B8;
+      cursor: not-allowed;
+    }
     .absen-icon-box {
       width: 66px; height: 66px; margin: 0 auto 10px; border-radius: 14px;
       display: flex; align-items: center; justify-content: center; font-size: 2rem;
@@ -139,7 +143,7 @@
     .masuk .absen-icon-box { background: #DCFCE7; }
     .pulang .absen-icon-box { background: #DBEAFE; }
     .absen-card-title { font-size: 0.92rem; font-weight: 800; }
-    .absen-card-sub { font-size: 0.72rem; color: #64748B; margin-top: 2px; }
+    .absen-card-sub { font-size: 0.71rem; color: #64748B; margin-top: 3px; line-height: 1.25; font-weight: 600; }
 
     .radius-section {
       text-align: center; margin: 24px 18px 14px; padding: 10px 14px;
@@ -165,9 +169,9 @@
     }
     .notif-card ul { margin: 6px 0 0; padding-left: 16px; }
 
-    /* Modal Kamera */
+    /* ================= MODAL KAMERA & BAYANGAN KERANGKA SELFIE ================= */
     .modal-kamera {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.85);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.88);
       z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
@@ -175,12 +179,44 @@
       border-radius: 18px; padding: 16px; text-align: center; border-top: 5px solid var(--kuning-emas);
     }
     .camera-frame {
-      width: 100%; aspect-ratio: 3/4; max-height: 310px;
-      background: #000; border-radius: 12px; overflow: hidden; margin: 10px 0;
+      position: relative;
+      width: 100%; aspect-ratio: 3/4; max-height: 330px;
+      background: #000; border-radius: 14px; overflow: hidden; margin: 10px 0;
     }
-    video, canvas, #previewImg { width: 100%; height: 100%; object-fit: cover; }
+    video, canvas, #previewImg {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    video { transform: scaleX(-1); }
 
-    /* ================= PANEL ADMIN LENGKAP ================= */
+    .face-guide-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .face-guide-overlay svg {
+      width: 100%;
+      height: 100%;
+    }
+    .face-guide-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--kuning-emas);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      border: 1px solid rgba(245, 208, 39, 0.5);
+    }
+
+    /* ================= PANEL ADMIN ================= */
     .admin-header {
       background: linear-gradient(135deg, var(--biru-tua), var(--hijau-gelap));
       color: var(--putih); padding: 16px; border-bottom: 4px solid var(--kuning-emas);
@@ -195,20 +231,12 @@
       font-size: 0.74rem; font-weight: 700; color: #475569;
       border-radius: 8px; cursor: pointer;
     }
-    .tab-btn.active { background: var(--putih); color: var(--hijau-gelap); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    .tab-btn.active { background: var(--putih); color: var(--hijau-gelap); }
     .admin-body { padding: 16px; }
     .admin-card {
       border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px;
       margin-bottom: 12px; background: #F8FAFC; font-size: 0.83rem;
     }
-    .badge-status {
-      display: inline-block; padding: 2px 8px; border-radius: 12px;
-      font-size: 0.7rem; font-weight: 700;
-    }
-    .st-ok { background: #DCFCE7; color: #166534; }
-    .st-wait { background: #FEF3C7; color: #92400E; }
-    .st-err { background: #FEE2E2; color: #991B1B; }
-
     .banner-thumb { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
     .hidden { display: none !important; }
   </style>
@@ -220,7 +248,7 @@
   <!-- ==================== 1. HALAMAN LOGIN ==================== -->
   <div id="viewLogin">
     <div class="login-header">
-      <img src="logo-pemdes.png" alt="Logo Desa Air Nyatoh" onerror="this.style.display='none'" />
+      <img id="logoLogin" src="logo-pemdes.png" alt="Logo Desa Air Nyatoh" />
       <h1>PEMERINTAH DESA AIR NYATOH</h1>
       <p>Kec. Simpang Teritip • Kab. Bangka Barat</p>
     </div>
@@ -240,7 +268,7 @@
       <input type="password" id="inputPinPegawai" maxlength="6" placeholder="Masukkan PIN Anda" inputmode="numeric" />
 
       <button class="btn btn-primary" onclick="loginPegawai()">Masuk Aplikasi</button>
-      <button class="btn btn-outline" onclick="loginAdmin()">🛡️ Login Admin (Kelola Presensi & Banner)</button>
+      <button class="btn btn-outline" onclick="loginAdmin()">🔐 Login Admin</button>
     </div>
   </div>
 
@@ -253,7 +281,7 @@
       </button>
 
       <div class="kop-desa">
-        <img src="logo-pemdes.png" alt="Logo" onerror="this.style.display='none'" />
+        <img id="logoKop" src="logo-pemdes.png" alt="Logo" />
         <div class="kop-text">
           <div class="kab">Pemerintah Kab. Bangka Barat</div>
           <div class="desa">DESA AIR NYATOH</div>
@@ -268,25 +296,22 @@
       <span id="userJabatan">JABATAN</span>
     </div>
 
-    <!-- Slide Photo Potensi Desa (Hanya Admin yang bisa ganti) -->
     <div class="potensi-wrapper">
-      <div class="potensi-slider" id="potensiSlider">
-        <!-- Diisi otomatis dari Google Sheets / Drive -->
-      </div>
+      <div class="potensi-slider" id="potensiSlider"></div>
     </div>
 
     <!-- Dua Kotak Absen Masuk & Pulang -->
     <div class="absen-cards-row">
-      <div class="absen-card masuk" onclick="bukaKameraAbsen('MASUK')">
+      <div id="cardMasuk" class="absen-card masuk" onclick="bukaKameraAbsen('MASUK')">
         <div class="absen-icon-box">📸</div>
         <div class="absen-card-title">Absen Masuk</div>
-        <div class="absen-card-sub" id="infoJamMasuk">Belum absen</div>
+        <div class="absen-card-sub" id="infoJamMasuk">Maks. 08.30 WIB</div>
       </div>
 
-      <div class="absen-card pulang" onclick="bukaKameraAbsen('PULANG')">
+      <div id="cardPulang" class="absen-card pulang" onclick="bukaKameraAbsen('PULANG')">
         <div class="absen-icon-box">🏠</div>
         <div class="absen-card-title">Absen Pulang</div>
-        <div class="absen-card-sub" id="infoJamPulang">Belum absen</div>
+        <div class="absen-card-sub" id="infoJamPulang">Terkunci</div>
       </div>
     </div>
 
@@ -305,9 +330,9 @@
       <div id="boxKeterangan" class="hidden">
         <textarea id="inputKeterangan" rows="2" placeholder="Tuliskan keterangan tujuan Dinas Luar atau alasan Izin/Sakit..."></textarea>
       </div>
-      <small style="color:#64748B; display:block; line-height:1.4;">
-        * Jam Kerja: Sen–Kam (07.30–16.00 WIB) | Jumat (07.00–16.30 WIB).<br/>
-        * Ketuk ikon menu <strong>(☰)</strong> di pojok kiri atas untuk melihat catatan keterlambatan/alpa.
+      <small style="color:#64748B; display:block; line-height:1.45;">
+        * Sen–Kam: Masuk 07.30 (Maks. 08.30) | Pulang 16.00 WIB.<br/>
+        * Jumat: Masuk 07.00 (Maks. 08.30) | Pulang 16.30 WIB.
       </small>
     </div>
   </div>
@@ -332,7 +357,7 @@
     <button class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;" onclick="logout()">🚪 Keluar Akun</button>
   </div>
 
-  <!-- ==================== 4. MODAL KAMERA SELFIE ==================== -->
+  <!-- ==================== 4. MODAL KAMERA SELFIE + BAYANGAN KERANGKA ==================== -->
   <div id="modalKamera" class="modal-kamera hidden">
     <div class="modal-box">
       <strong id="judulModalKamera" style="color:var(--biru-tua); font-size:1rem;">Swafoto Presensi</strong>
@@ -340,6 +365,25 @@
         <video id="video" autoplay playsinline></video>
         <canvas id="canvas" class="hidden"></canvas>
         <img id="previewImg" class="hidden" alt="Preview Selfie" />
+
+        <!-- Bayangan Kerangka Kepala & Bahu -->
+        <div id="faceGuideOverlay" class="face-guide-overlay">
+          <svg viewBox="0 0 300 400" preserveAspectRatio="none">
+            <defs>
+              <mask id="siluetMask">
+                <rect width="300" height="400" fill="white" />
+                <ellipse cx="150" cy="148" rx="68" ry="88" fill="black" />
+                <path d="M 48 395 C 48 292, 92 262, 150 262 C 208 262, 252 292, 252 395 Z" fill="black" />
+              </mask>
+            </defs>
+            <rect width="300" height="400" fill="rgba(15, 23, 42, 0.45)" mask="url(#siluetMask)" />
+            <ellipse cx="150" cy="148" rx="68" ry="88" fill="none" stroke="#F5D027" stroke-width="3" stroke-dasharray="8 6" />
+            <path d="M 48 395 C 48 292, 92 262, 150 262 C 208 262, 252 292, 252 395" fill="none" stroke="#F5D027" stroke-width="3" stroke-dasharray="8 6" />
+            <line x1="150" y1="68" x2="150" y2="82" stroke="#F5D027" stroke-width="2" />
+            <line x1="150" y1="214" x2="150" y2="228" stroke="#F5D027" stroke-width="2" />
+          </svg>
+          <div class="face-guide-hint">Posisikan wajah & bahu di dalam kerangka</div>
+        </div>
       </div>
 
       <button type="button" id="btnAmbilFoto" class="btn btn-gold" style="margin-bottom:8px;" onclick="ambilFoto()">
@@ -359,12 +403,11 @@
     </div>
   </div>
 
-  <!-- ==================== 5. PANEL ADMIN LENGKAP ==================== -->
+  <!-- ==================== 5. PANEL ADMIN ==================== -->
   <div id="viewAdmin" class="hidden">
     <div class="admin-header">
       <div>
-        <strong style="font-size:1rem;">🛡️ Panel Admin Desa Air Nyatoh</strong><br/>
-        <small style="color:var(--kuning-emas);">Kelola Presensi, Dinas Luar & Banner</small>
+        <strong style="font-size:1rem;">🛡️ Panel Admin Desa Air Nyatoh</strong>
       </div>
       <button onclick="logout()" class="btn-sm" style="background:#FFF; color:#1E293B; border:none; font-weight:700; cursor:pointer;">Keluar</button>
     </div>
@@ -377,24 +420,18 @@
     </div>
 
     <div class="admin-body">
-      <!-- TAB 1: PERSETUJUAN DINAS LUAR -->
       <div id="tabDL" class="admin-tab-content">
         <h4 style="margin:0 0 10px; color:var(--biru-tua);">Persetujuan Pengajuan Dinas Luar</h4>
         <div id="listPendingDL">Memuat...</div>
       </div>
 
-      <!-- TAB 2: KELOLA & INPUT MANUAL PRESENSI -->
       <div id="tabPresensi" class="admin-tab-content hidden">
         <div class="admin-card" style="border-left:4px solid var(--hijau-utama);">
           <strong style="color:var(--hijau-gelap);">➕ Input / Koreksi Status Presensi</strong>
-          <p style="font-size:0.75rem; color:#64748B; margin:4px 0 10px;">Gunakan untuk mencatat Alpa, Izin/Sakit, atau mengoreksi kehadiran tanggal tertentu.</p>
-          
-          <label>Tanggal</label>
+          <label style="margin-top:8px;">Tanggal</label>
           <input type="date" id="admTgl" />
-
           <label>Perangkat Desa</label>
           <select id="admPegawai"></select>
-
           <label>Status Kehadiran</label>
           <select id="admJenis">
             <option value="ALPA">ALPA (Tanpa Keterangan)</option>
@@ -402,40 +439,29 @@
             <option value="DINAS LUAR">DINAS LUAR (Disetujui)</option>
             <option value="HADIR">HADIR (Tepat Waktu)</option>
           </select>
-
           <label>Catatan Admin</label>
           <input type="text" id="admKet" placeholder="Contoh: Tidak masuk tanpa kabar" />
-
           <button class="btn btn-primary btn-sm" onclick="simpanPresensiAdmin()">Simpan Perubahan Presensi</button>
         </div>
-
         <h4 style="margin:14px 0 8px; color:var(--biru-tua);">Riwayat Presensi Terbaru</h4>
         <div id="listRecentLogs">Memuat...</div>
       </div>
 
-      <!-- TAB 3: KELOLA BANNER POTENSI DESA (KHUSUS ADMIN) -->
       <div id="tabBanner" class="admin-tab-content hidden">
         <div class="admin-card" style="border-left:4px solid var(--kuning-emas);">
           <strong style="color:var(--biru-tua);">🖼️ Tambah Slide Photo Potensi Desa</strong>
-          <p style="font-size:0.75rem; color:#64748B; margin:4px 0 10px;">Foto akan otomatis diunggah ke Google Drive dan tampil di halaman utama semua perangkat desa.</p>
-
-          <label>Label Atas (Badge)</label>
+          <label style="margin-top:8px;">Label Atas (Badge)</label>
           <input type="text" id="bnrBadge" value="Potensi Desa Air Nyatoh" />
-
           <label>Keterangan Foto</label>
           <input type="text" id="bnrCaption" placeholder="Contoh: Kegiatan Nelayan Bagan Air Nyatoh" />
-
           <label>Pilih File Foto (JPG/PNG)</label>
           <input type="file" id="bnrFile" accept="image/*" />
-
           <button id="btnUploadBnr" class="btn btn-blue btn-sm" onclick="uploadBannerAdmin()">⬆️ Unggah & Pasang Banner</button>
         </div>
-
         <h4 style="margin:14px 0 8px; color:var(--biru-tua);">Daftar Banner Aktif</h4>
         <div id="listBannerAdmin">Memuat...</div>
       </div>
 
-      <!-- TAB 4: KELOLA PIN PERANGKAT DESA -->
       <div id="tabPegawai" class="admin-tab-content hidden">
         <h4 style="margin:0 0 10px; color:var(--biru-tua);">Daftar & Ubah PIN Perangkat Desa</h4>
         <div id="listPegawaiAdmin">Memuat...</div>
@@ -446,22 +472,20 @@
 </div>
 
 <script>
-  // =====================================================================
-  // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI:
+  // URL Web App Google Apps Script Desa Air Nyatoh (Sudah Terpasang)
   const GAS_URL = "https://script.google.com/macros/s/AKfycbzzCGEq3oy1SHCRRHzn1O7vRTzomsruOkLkEV8sVLqO54WtgYNZO9qktNW1FkLKsN4B/exec";
-  // =====================================================================
 
   let daftarPegawai = [];
   let daftarBanner = [];
   let kantorConfig = { lat: -1.84056, lng: 105.37781, radius: 100 };
   let currentUser = null;
+  let statusAbsenHariIni = null;
   let adminPinSession = "";
   let userLat = null, userLng = null, jarakMeter = 99999;
   let tipeAbsenAktif = "MASUK";
   let fotoBase64 = "";
   let streamKamera = null;
 
-  // Slide Otomatis Potensi Desa
   let slideIdx = 0;
   setInterval(() => {
     const slides = document.querySelectorAll(".slide-item");
@@ -472,16 +496,63 @@
     }
   }, 4000);
 
-  // Jam Real-time WIB
   setInterval(() => {
     const now = new Date();
     const elClock = document.getElementById("liveClock");
     const elDate = document.getElementById("liveDate");
     if (elClock) elClock.innerText = now.toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
     if (elDate) elDate.innerText = now.toLocaleDateString("id-ID", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    perbaruiStatusKartuWaktu();
   }, 1000);
 
-  // Muat Data Awal
+  function cekAturanWaktu() {
+    const now = new Date();
+    const hariIdx = now.getDay(); // 5 = Jumat
+    const menitSekarang = now.getHours() * 60 + now.getMinutes();
+
+    const batasMaksMasuk = 8 * 60 + 30; // 08:30 WIB
+    const batasPulang = (hariIdx === 5) ? (16 * 60 + 30) : (16 * 60); // Jumat 16:30, Sen-Kam 16:00
+    const labelJamPulang = (hariIdx === 5) ? "16.30 WIB" : "16.00 WIB";
+
+    return {
+      lewatBatasMasuk: menitSekarang > batasMaksMasuk,
+      belumJamPulang: menitSekarang < batasPulang,
+      labelJamPulang: labelJamPulang
+    };
+  }
+
+  function perbaruiStatusKartuWaktu() {
+    if (!currentUser) return;
+    const waktu = cekAturanWaktu();
+    const jenis = document.getElementById("jenisAbsen").value;
+    const cardMasuk = document.getElementById("cardMasuk");
+    const infoMasuk = document.getElementById("infoJamMasuk");
+    const cardPulang = document.getElementById("cardPulang");
+    const infoPulang = document.getElementById("infoJamPulang");
+
+    if (statusAbsenHariIni && statusAbsenHariIni.jamMasuk && statusAbsenHariIni.jamMasuk !== "-") {
+      cardMasuk.classList.add("locked");
+      infoMasuk.innerText = "✅ " + statusAbsenHariIni.jamMasuk + " WIB";
+    } else if (jenis === "HADIR" && waktu.lewatBatasMasuk) {
+      cardMasuk.classList.add("locked");
+      infoMasuk.innerText = "⛔ Ditutup (> 08.30)";
+    } else {
+      cardMasuk.classList.remove("locked");
+      infoMasuk.innerText = "Maks. 08.30 WIB";
+    }
+
+    if (statusAbsenHariIni && statusAbsenHariIni.jamPulang && statusAbsenHariIni.jamPulang !== "-") {
+      cardPulang.classList.add("locked");
+      infoPulang.innerText = "✅ " + statusAbsenHariIni.jamPulang + " WIB";
+    } else if (waktu.belumJamPulang) {
+      cardPulang.classList.add("locked");
+      infoPulang.innerText = "🔒 Buka pkl " + waktu.labelJamPulang;
+    } else {
+      cardPulang.classList.remove("locked");
+      infoPulang.innerText = "Siap Absen Pulang";
+    }
+  }
+
   window.onload = async () => {
     document.getElementById("admTgl").valueAsDate = new Date();
     try {
@@ -491,6 +562,11 @@
         daftarPegawai = data.pegawai;
         daftarBanner = data.banners || [];
         kantorConfig = data.config;
+
+        if (data.logoBase64) {
+          document.getElementById("logoLogin").src = data.logoBase64;
+          document.getElementById("logoKop").src = data.logoBase64;
+        }
 
         const sel = document.getElementById("selectPegawai");
         sel.innerHTML = '<option value="">-- Pilih Nama Perangkat Desa --</option>';
@@ -537,6 +613,7 @@
     document.getElementById("viewLogin").classList.add("hidden");
     document.getElementById("viewDashboard").classList.remove("hidden");
 
+    perbaruiStatusKartuWaktu();
     deteksiGPS();
     muatStatusDanNotif(user.nama);
   }
@@ -549,15 +626,8 @@
     const data = await res.json();
 
     if (data.banners) renderSliderPotensi(data.banners);
-
-    if (data.statusHariIni) {
-      if (data.statusHariIni.jamMasuk && data.statusHariIni.jamMasuk !== "-") {
-        document.getElementById("infoJamMasuk").innerText = "✅ " + data.statusHariIni.jamMasuk + " WIB";
-      }
-      if (data.statusHariIni.jamPulang && data.statusHariIni.jamPulang !== "-") {
-        document.getElementById("infoJamPulang").innerText = "✅ " + data.statusHariIni.jamPulang + " WIB";
-      }
-    }
+    statusAbsenHariIni = data.statusHariIni || null;
+    perbaruiStatusKartuWaktu();
 
     const box = document.getElementById("boxNotifikasi");
     const boxAman = document.getElementById("boxAman");
@@ -584,6 +654,7 @@
   function cekJenisAbsen() {
     const jenis = document.getElementById("jenisAbsen").value;
     document.getElementById("boxKeterangan").classList.toggle("hidden", jenis === "HADIR");
+    perbaruiStatusKartuWaktu();
   }
 
   function deteksiGPS() {
@@ -621,6 +692,25 @@
   function bukaKameraAbsen(tipe) {
     const jenis = document.getElementById("jenisAbsen").value;
     const ket = document.getElementById("inputKeterangan").value.trim();
+    const waktu = cekAturanWaktu();
+
+    if (tipe === "MASUK") {
+      if (statusAbsenHariIni && statusAbsenHariIni.jamMasuk && statusAbsenHariIni.jamMasuk !== "-") {
+        return alert("Anda sudah melakukan absen masuk hari ini pada pukul " + statusAbsenHariIni.jamMasuk + " WIB.");
+      }
+      if (jenis === "HADIR" && waktu.lewatBatasMasuk) {
+        return alert("⛔ ABSEN MASUK DITOLAK!\n\nWaktu sudah melewati pukul 08.30 WIB. Anda tidak dapat melakukan absen masuk lagi.");
+      }
+    }
+
+    if (tipe === "PULANG") {
+      if (statusAbsenHariIni && statusAbsenHariIni.jamPulang && statusAbsenHariIni.jamPulang !== "-") {
+        return alert("Anda sudah melakukan absen pulang hari ini pada pukul " + statusAbsenHariIni.jamPulang + " WIB.");
+      }
+      if (waktu.belumJamPulang) {
+        return alert(`🔒 ABSEN PULANG BELUM DIBUKA!\n\nBelum memasuki jadwal pulang kerja (${waktu.labelJamPulang}).`);
+      }
+    }
 
     if (jenis === "HADIR" && jarakMeter > kantorConfig.radius) {
       return alert(`Anda berada ${Math.round(jarakMeter)}m dari Kantor Desa. Silakan mendekat ke kantor atau ubah pilihan Keterangan menjadi Dinas Luar.`);
@@ -640,7 +730,7 @@
         document.getElementById("video").srcObject = stream;
       })
       .catch(() => {
-        alert("Izin kamera ditolak!");
+        alert("Izin kamera ditolak! Harap izinkan akses kamera di pengaturan browser.");
         tutupModalKamera();
       });
   }
@@ -652,12 +742,17 @@
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0);
+    const ctx = canvas.getContext("2d");
 
-    fotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0);
+
+    fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
     preview.src = fotoBase64;
 
     video.classList.add("hidden");
+    document.getElementById("faceGuideOverlay").classList.add("hidden");
     preview.classList.remove("hidden");
     document.getElementById("btnAmbilFoto").classList.add("hidden");
     document.getElementById("grupKirimFoto").classList.remove("hidden");
@@ -666,6 +761,7 @@
   function ulangFoto() {
     fotoBase64 = "";
     document.getElementById("video").classList.remove("hidden");
+    document.getElementById("faceGuideOverlay").classList.remove("hidden");
     document.getElementById("previewImg").classList.add("hidden");
     document.getElementById("btnAmbilFoto").classList.remove("hidden");
     document.getElementById("grupKirimFoto").classList.add("hidden");
@@ -713,10 +809,10 @@
   }
 
   // =====================================================================
-  // FUNGSI-FUNGSI PANEL ADMIN
+  // PANEL ADMIN
   // =====================================================================
   async function loginAdmin() {
-    const pin = prompt("Masukkan PIN Admin Desa Air Nyatoh:");
+    const pin = prompt("Masukkan PIN Admin:");
     if (!pin) return;
     adminPinSession = pin;
     await muatDashboardAdmin();
@@ -733,13 +829,12 @@
     document.getElementById("viewLogin").classList.add("hidden");
     document.getElementById("viewAdmin").classList.remove("hidden");
 
-    // 1. Render Pending Dinas Luar
     const elDL = document.getElementById("listPendingDL");
     elDL.innerHTML = data.pendingDL.length === 0
       ? "<p style='color:#166534; font-size:0.85rem;'>✅ Tidak ada pengajuan Dinas Luar yang tertunda.</p>"
       : data.pendingDL.map(item => `
         <div class="admin-card">
-          <strong>${item.nama}</strong> <span class="badge-status st-wait">${item.jabatan}</span><br/>
+          <strong>${item.nama}</strong> (${item.jabatan})<br/>
           <small>📅 ${item.tanggal} | ⏰ ${item.jam} WIB</small>
           <p style="margin:6px 0;">📝 <em>${item.keterangan}</em></p>
           <a href="${item.foto}" target="_blank" style="color:var(--biru-sungai); font-weight:600;">🖼️ Lihat Foto Bukti di Drive</a>
@@ -750,7 +845,6 @@
         </div>
       `).join("");
 
-    // 2. Render Dropdown Pegawai & Riwayat Presensi Terbaru
     const selAdm = document.getElementById("admPegawai");
     selAdm.innerHTML = data.pegawai.map(p => `<option value="${p.nama}|${p.jabatan}">${p.nama} (${p.jabatan})</option>`).join("");
 
@@ -771,7 +865,6 @@
         </div>
       `).join("");
 
-    // 3. Render Daftar Banner Aktif
     const elBnr = document.getElementById("listBannerAdmin");
     elBnr.innerHTML = data.banners.length === 0
       ? "<p style='font-size:0.85rem; color:#64748B;'>Belum ada banner diunggah.</p>"
@@ -784,7 +877,6 @@
         </div>
       `).join("");
 
-    // 4. Render Kelola PIN Pegawai
     const elPeg = document.getElementById("listPegawaiAdmin");
     elPeg.innerHTML = data.pegawai.map(p => `
       <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center;">
@@ -855,13 +947,11 @@
     if (!fileInput.files || !fileInput.files[0]) return alert("Pilih file foto terlebih dahulu!");
 
     const reader = new FileReader();
-    reader.onload = async (e) => {
-      // Kompres gambar banner lewat canvas agar loading cepat di HP
+    reader.onload = (e) => {
       const img = new Image();
       img.onload = async () => {
         const canvas = document.createElement("canvas");
-        const maxW = 900;
-        const scale = Math.min(1, maxW / img.width);
+        const scale = Math.min(1, 900 / img.width);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
