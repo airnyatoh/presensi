@@ -231,6 +231,83 @@
       border: 1px solid rgba(245, 208, 39, 0.5);
     }
 
+    /* ================= KOTAK DIALOG NOTIFIKASI SELESAI ABSEN ================= */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .dialog-card {
+      background: var(--putih);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 22px;
+      padding: 26px 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border-top: 6px solid var(--hijau-utama);
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .dialog-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #DCFCE7;
+      color: var(--hijau-gelap);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      border: 3px solid #86EFAC;
+    }
+    .dialog-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--biru-tua);
+      margin: 0 0 6px;
+    }
+    .dialog-badge {
+      display: inline-block;
+      background: var(--hijau-utama);
+      color: var(--putih);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .dialog-badge.terkirim {
+      background: var(--biru-sungai);
+    }
+    .dialog-message {
+      font-size: 0.9rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 0 0 14px;
+    }
+    .dialog-time {
+      font-size: 0.75rem;
+      color: #64748B;
+      background: #F8FAFC;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #E2E8F0;
+    }
+
     /* ================= PANEL ADMIN ================= */
     .admin-header {
       background: linear-gradient(135deg, var(--biru-tua), var(--hijau-gelap));
@@ -342,16 +419,16 @@
       <select id="jenisAbsen" onchange="cekJenisAbsen()">
         <option value="HADIR">Hadir di Kantor Desa (Sesuai Radius)</option>
         <option value="DINAS LUAR">Dinas Luar (Perlu Persetujuan Admin)</option>
-        <option value="IZIN/SAKIT">Izin / Sakit (Perlu Persetujuan Admin)</option>
+        <option value="IZIN/SAKIT">Sakit / Izin (Perlu Persetujuan Admin)</option>
       </select>
 
-      <!-- Kotak Navigasi Pengajuan Khusus Dinas Luar / Izin / Sakit -->
+      <!-- Kotak Navigasi Pengajuan Khusus Dinas Luar / Sakit / Izin -->
       <div id="boxKeterangan" class="box-pengajuan-admin hidden">
-        <label id="labelAlasanPengajuan" style="color:var(--biru-tua);">Rincian Tujuan Dinas Luar / Alasan Izin:</label>
-        <textarea id="inputKeterangan" rows="2" placeholder="Tuliskan tujuan Dinas Luar atau alasan Izin/Sakit..."></textarea>
+        <label id="labelAlasanPengajuan" style="color:var(--biru-tua);">Rincian Tujuan Dinas Luar / Alasan Sakit:</label>
+        <textarea id="inputKeterangan" rows="2" placeholder="Tuliskan tujuan Dinas Luar atau keterangan Sakit/Izin..."></textarea>
 
         <div id="opsiFotoIzin" class="hidden" style="margin-bottom:10px;">
-          <label style="font-size:0.78rem; color:#475569;">Lampiran Foto Surat Izin / Bukti (Opsional):</label>
+          <label style="font-size:0.78rem; color:#475569;">Lampiran Foto Surat Dokter / Izin (Opsional):</label>
           <input type="file" id="fileFotoIzin" accept="image/*" style="margin-bottom:4px; font-size:0.8rem;" />
         </div>
 
@@ -435,7 +512,21 @@
     </div>
   </div>
 
-  <!-- ==================== 5. PANEL ADMIN ==================== -->
+  <!-- ==================== 5. KOTAK DIALOG KONFIRMASI SELESAI ABSEN ==================== -->
+  <div id="dialogSelesaiAbsen" class="dialog-backdrop hidden">
+    <div class="dialog-card" id="dialogCardBox">
+      <div class="dialog-icon" id="dialogIcon">✅</div>
+      <h3 class="dialog-title" id="dialogTitle">Absensi Masuk</h3>
+      <span class="dialog-badge" id="dialogBadge">Berhasil</span>
+      <p class="dialog-message" id="dialogMessage">
+        Absensi masuk berhasil direkam. Selamat bekerja dan berikan pelayanan terbaik!
+      </p>
+      <div class="dialog-time" id="dialogTimeInfo">Tercatat pukul 07:30:00 WIB</div>
+      <button type="button" class="btn btn-primary" onclick="tutupDialogSelesai()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ==================== 6. PANEL ADMIN ==================== -->
   <div id="viewAdmin" class="hidden">
     <div class="admin-header">
       <div>
@@ -453,7 +544,7 @@
 
     <div class="admin-body">
       <div id="tabDL" class="admin-tab-content">
-        <h4 style="margin:0 0 10px; color:var(--biru-tua);">Persetujuan Dinas Luar & Izin / Sakit</h4>
+        <h4 style="margin:0 0 10px; color:var(--biru-tua);">Persetujuan Dinas Luar & Sakit / Izin</h4>
         <div id="listPendingDL">Memuat...</div>
       </div>
 
@@ -535,6 +626,58 @@
     if (elDate) elDate.innerText = now.toLocaleDateString("id-ID", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     perbaruiStatusKartuWaktu();
   }, 1000);
+
+  // =====================================================================
+  // FUNGSI KOTAK DIALOG KUSTOM KETIKA SELESAI ABSEN
+  // =====================================================================
+  function tampilkanDialogSelesai(kategori, detailServer) {
+    const box = document.getElementById("dialogCardBox");
+    const icon = document.getElementById("dialogIcon");
+    const title = document.getElementById("dialogTitle");
+    const badge = document.getElementById("dialogBadge");
+    const msg = document.getElementById("dialogMessage");
+    const timeInfo = document.getElementById("dialogTimeInfo");
+
+    badge.className = "dialog-badge";
+    box.style.borderTopColor = "var(--hijau-utama)";
+    icon.style.background = "#DCFCE7";
+    icon.style.borderColor = "#86EFAC";
+
+    if (kategori === "MASUK") {
+      icon.innerText = "✅";
+      title.innerText = "Absensi Masuk";
+      badge.innerText = "Berhasil";
+      msg.innerText = "Absensi masuk berhasil direkam. Selamat bekerja dan berikan pelayanan terbaik!";
+    } else if (kategori === "PULANG") {
+      icon.innerText = "🏠";
+      title.innerText = "Absensi Pulang";
+      badge.innerText = "Berhasil";
+      msg.innerText = "Absensi pulang berhasil direkam. Terima kasih atas dedikasi hari ini. Hati-hati di jalan, semoga selamat sampai tujuan!";
+    } else if (kategori === "DINAS LUAR") {
+      icon.innerText = "🚗";
+      title.innerText = "Dinas Luar";
+      badge.innerText = "Berhasil";
+      msg.innerText = "Absensi dinas luar berhasil direkam. Selamat menjalankan tugas, tetap jaga keselamatan dan tanggung jawab.";
+    } else if (kategori === "IZIN/SAKIT") {
+      icon.innerText = "🩺";
+      title.innerText = "Sakit";
+      badge.innerText = "Terkirim";
+      badge.classList.add("terkirim");
+      box.style.borderTopColor = "var(--biru-sungai)";
+      icon.style.background = "#DBEAFE";
+      icon.style.borderColor = "#93C5FD";
+      msg.innerText = "Keterangan sakit berhasil dikirim. Semoga lekas sembuh dan segera pulih kembali!";
+    }
+
+    const waktuSekarang = new Date().toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
+    timeInfo.innerText = detailServer || `Tercatat pada pukul ${waktuSekarang}`;
+
+    document.getElementById("dialogSelesaiAbsen").classList.remove("hidden");
+  }
+
+  function tutupDialogSelesai() {
+    document.getElementById("dialogSelesaiAbsen").classList.add("hidden");
+  }
 
   function cekAturanWaktu() {
     const now = new Date();
@@ -711,7 +854,7 @@
         opsiFotoIzin.classList.add("hidden");
         hint.innerText = "* Setelah menekan tombol di atas, kamera swafoto lokasi tugas akan terbuka untuk dikirim ke Admin.";
       } else {
-        labelAlasan.innerText = "Alasan Izin / Keterangan Sakit:";
+        labelAlasan.innerText = "Keterangan Sakit / Alasan Izin:";
         opsiFotoIzin.classList.remove("hidden");
         hint.innerText = "* Permintaan akan langsung dikirim ke Admin untuk disetujui.";
       }
@@ -727,7 +870,7 @@
       return alert(`Anda sudah mencatat ${statusAbsenHariIni.jenis} hari ini (Status: ${statusAbsenHariIni.approval}).`);
     }
     if (!ket) {
-      return alert(`Harap isi kolom ${jenis === "DINAS LUAR" ? "Tujuan Dinas Luar" : "Alasan Izin / Sakit"} terlebih dahulu!`);
+      return alert(`Harap isi kolom ${jenis === "DINAS LUAR" ? "Tujuan Dinas Luar" : "Keterangan Sakit / Izin"} terlebih dahulu!`);
     }
 
     if (jenis === "DINAS LUAR") {
@@ -787,8 +930,12 @@
         })
       });
       const result = await res.json();
-      alert(result.message);
-      if (result.success) muatStatusDanNotif(currentUser.nama);
+      if (result.success) {
+        tampilkanDialogSelesai("IZIN/SAKIT", result.message);
+        muatStatusDanNotif(currentUser.nama);
+      } else {
+        alert(result.message);
+      }
     } catch (e) {
       alert("Gagal mengirim permintaan ke Admin.");
     } finally {
@@ -938,9 +1085,20 @@
         })
       });
       const result = await res.json();
-      alert(result.message);
       tutupModalKamera();
-      if (result.success) muatStatusDanNotif(currentUser.nama);
+
+      if (result.success) {
+        if (jenis === "DINAS LUAR") {
+          tampilkanDialogSelesai("DINAS LUAR", result.message);
+        } else if (tipeAbsenAktif === "PULANG") {
+          tampilkanDialogSelesai("PULANG", result.message);
+        } else {
+          tampilkanDialogSelesai("MASUK", result.message);
+        }
+        muatStatusDanNotif(currentUser.nama);
+      } else {
+        alert(result.message);
+      }
     } catch (e) {
       alert("Gagal mengirim data.");
     } finally {
@@ -972,7 +1130,7 @@
 
     const elDL = document.getElementById("listPendingDL");
     elDL.innerHTML = data.pendingDL.length === 0
-      ? "<p style='color:#166534; font-size:0.85rem;'>✅ Tidak ada pengajuan Dinas Luar atau Izin/Sakit yang tertunda.</p>"
+      ? "<p style='color:#166534; font-size:0.85rem;'>✅ Tidak ada pengajuan Dinas Luar atau Sakit/Izin yang tertunda.</p>"
       : data.pendingDL.map(item => `
         <div class="admin-card">
           <span style="background:#DBEAFE; color:#1E40AF; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:6px;">${item.jenis}</span><br/>
