@@ -1310,6 +1310,12 @@
     if (streamKamera) streamKamera.getTracks().forEach(t => t.stop());
     location.reload();
   }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
 </script>
 
 </body>
