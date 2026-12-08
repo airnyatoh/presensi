@@ -146,14 +146,29 @@
     .absen-card-sub { font-size: 0.71rem; color: #64748B; margin-top: 3px; line-height: 1.25; font-weight: 600; }
 
     .radius-section {
-      text-align: center; margin: 24px 18px 14px; padding: 10px 14px;
+      text-align: center; margin: 22px 18px 12px; padding: 10px 14px;
       border-radius: 12px; font-size: 0.82rem; font-weight: 700;
     }
     .radius-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
     .radius-err { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 
+    .status-banner-today {
+      margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px;
+      font-size: 0.8rem; font-weight: 700; text-align: center;
+      background: #EFF6FF; color: var(--biru-tua); border: 1px solid #BFDBFE;
+    }
+
     .keterangan-section { padding: 4px 18px 20px; text-align: left; }
     .keterangan-section h4 { margin: 0 0 8px; font-size: 0.9rem; color: var(--hijau-gelap); }
+
+    .box-pengajuan-admin {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-left: 4px solid var(--biru-sungai);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
 
     /* Drawer Menu */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; display: none; }
@@ -319,17 +334,35 @@
       📡 Mendeteksi Koordinat Radius Kantor Desa...
     </div>
 
+    <!-- Banner Status Pengajuan / Kehadiran Hari Ini -->
+    <div id="statusTodayBanner" class="status-banner-today hidden"></div>
+
     <div class="keterangan-section">
       <h4>Keterangan</h4>
       <select id="jenisAbsen" onchange="cekJenisAbsen()">
         <option value="HADIR">Hadir di Kantor Desa (Sesuai Radius)</option>
         <option value="DINAS LUAR">Dinas Luar (Perlu Persetujuan Admin)</option>
-        <option value="IZIN/SAKIT">Izin / Sakit</option>
+        <option value="IZIN/SAKIT">Izin / Sakit (Perlu Persetujuan Admin)</option>
       </select>
 
-      <div id="boxKeterangan" class="hidden">
-        <textarea id="inputKeterangan" rows="2" placeholder="Tuliskan keterangan tujuan Dinas Luar atau alasan Izin/Sakit..."></textarea>
+      <!-- Kotak Navigasi Pengajuan Khusus Dinas Luar / Izin / Sakit -->
+      <div id="boxKeterangan" class="box-pengajuan-admin hidden">
+        <label id="labelAlasanPengajuan" style="color:var(--biru-tua);">Rincian Tujuan Dinas Luar / Alasan Izin:</label>
+        <textarea id="inputKeterangan" rows="2" placeholder="Tuliskan tujuan Dinas Luar atau alasan Izin/Sakit..."></textarea>
+
+        <div id="opsiFotoIzin" class="hidden" style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; color:#475569;">Lampiran Foto Surat Izin / Bukti (Opsional):</label>
+          <input type="file" id="fileFotoIzin" accept="image/*" style="margin-bottom:4px; font-size:0.8rem;" />
+        </div>
+
+        <button type="button" id="btnKirimPermintaanAdmin" class="btn btn-blue" onclick="ajukanKeAdmin()">
+          📩 Kirim Permintaan ke Admin
+        </button>
+        <small id="hintPengajuanAdmin" style="display:block; margin-top:6px; color:#475569; font-size:0.74rem;">
+          * Untuk Dinas Luar, kamera swafoto lokasi tugas akan terbuka setelah tombol ditekan.
+        </small>
       </div>
+
       <small style="color:#64748B; display:block; line-height:1.45;">
         * Sen–Kam: Masuk 07.30 (Maks. 08.30) | Pulang 16.00 WIB.<br/>
         * Jumat: Masuk 07.00 (Maks. 08.30) | Pulang 16.30 WIB.
@@ -366,7 +399,6 @@
         <canvas id="canvas" class="hidden"></canvas>
         <img id="previewImg" class="hidden" alt="Preview Selfie" />
 
-        <!-- Bayangan Kerangka Kepala & Bahu -->
         <div id="faceGuideOverlay" class="face-guide-overlay">
           <svg viewBox="0 0 300 400" preserveAspectRatio="none">
             <defs>
@@ -392,7 +424,7 @@
 
       <div id="grupKirimFoto" class="hidden">
         <button type="button" id="btnKirimFinal" class="btn btn-primary" style="margin-bottom:8px;" onclick="kirimPresensi()">
-          ✅ Kirim Presensi ke Drive
+          ✅ Kirim ke Server Desa
         </button>
         <button type="button" class="btn btn-outline" style="margin-top:0; margin-bottom:8px;" onclick="ulangFoto()">
           🔄 Foto Ulang
@@ -413,7 +445,7 @@
     </div>
 
     <div class="admin-tabs">
-      <button class="tab-btn active" onclick="bukaTabAdmin('tabDL', this)">Dinas Luar</button>
+      <button class="tab-btn active" onclick="bukaTabAdmin('tabDL', this)">Persetujuan</button>
       <button class="tab-btn" onclick="bukaTabAdmin('tabPresensi', this)">Presensi</button>
       <button class="tab-btn" onclick="bukaTabAdmin('tabBanner', this)">Banner</button>
       <button class="tab-btn" onclick="bukaTabAdmin('tabPegawai', this)">PIN Akun</button>
@@ -421,7 +453,7 @@
 
     <div class="admin-body">
       <div id="tabDL" class="admin-tab-content">
-        <h4 style="margin:0 0 10px; color:var(--biru-tua);">Persetujuan Pengajuan Dinas Luar</h4>
+        <h4 style="margin:0 0 10px; color:var(--biru-tua);">Persetujuan Dinas Luar & Izin / Sakit</h4>
         <div id="listPendingDL">Memuat...</div>
       </div>
 
@@ -472,7 +504,6 @@
 </div>
 
 <script>
-  // URL Web App Google Apps Script Desa Air Nyatoh (Sudah Terpasang)
   const GAS_URL = "https://script.google.com/macros/s/AKfycbzzCGEq3oy1SHCRRHzn1O7vRTzomsruOkLkEV8sVLqO54WtgYNZO9qktNW1FkLKsN4B/exec";
 
   let daftarPegawai = [];
@@ -507,11 +538,11 @@
 
   function cekAturanWaktu() {
     const now = new Date();
-    const hariIdx = now.getDay(); // 5 = Jumat
+    const hariIdx = now.getDay();
     const menitSekarang = now.getHours() * 60 + now.getMinutes();
 
-    const batasMaksMasuk = 8 * 60 + 30; // 08:30 WIB
-    const batasPulang = (hariIdx === 5) ? (16 * 60 + 30) : (16 * 60); // Jumat 16:30, Sen-Kam 16:00
+    const batasMaksMasuk = 8 * 60 + 30;
+    const batasPulang = (hariIdx === 5) ? (16 * 60 + 30) : (16 * 60);
     const labelJamPulang = (hariIdx === 5) ? "16.30 WIB" : "16.00 WIB";
 
     return {
@@ -532,8 +563,13 @@
 
     if (statusAbsenHariIni && statusAbsenHariIni.jamMasuk && statusAbsenHariIni.jamMasuk !== "-") {
       cardMasuk.classList.add("locked");
-      infoMasuk.innerText = "✅ " + statusAbsenHariIni.jamMasuk + " WIB";
-    } else if (jenis === "HADIR" && waktu.lewatBatasMasuk) {
+      infoMasuk.innerText = statusAbsenHariIni.jenis === "HADIR"
+        ? "✅ " + statusAbsenHariIni.jamMasuk + " WIB"
+        : "📋 " + statusAbsenHariIni.jenis;
+    } else if (jenis !== "HADIR") {
+      cardMasuk.classList.add("locked");
+      infoMasuk.innerText = "Gunakan tombol di bawah";
+    } else if (waktu.lewatBatasMasuk) {
       cardMasuk.classList.add("locked");
       infoMasuk.innerText = "⛔ Ditutup (> 08.30)";
     } else {
@@ -629,6 +665,14 @@
     statusAbsenHariIni = data.statusHariIni || null;
     perbaruiStatusKartuWaktu();
 
+    const bannerToday = document.getElementById("statusTodayBanner");
+    if (statusAbsenHariIni) {
+      bannerToday.classList.remove("hidden");
+      bannerToday.innerText = `Status Hari Ini: ${statusAbsenHariIni.jenis} (${statusAbsenHariIni.approval})`;
+    } else {
+      bannerToday.classList.add("hidden");
+    }
+
     const box = document.getElementById("boxNotifikasi");
     const boxAman = document.getElementById("boxAman");
     const list = document.getElementById("listNotifikasi");
@@ -653,8 +697,104 @@
 
   function cekJenisAbsen() {
     const jenis = document.getElementById("jenisAbsen").value;
-    document.getElementById("boxKeterangan").classList.toggle("hidden", jenis === "HADIR");
+    const boxKet = document.getElementById("boxKeterangan");
+    const opsiFotoIzin = document.getElementById("opsiFotoIzin");
+    const hint = document.getElementById("hintPengajuanAdmin");
+    const labelAlasan = document.getElementById("labelAlasanPengajuan");
+
+    if (jenis === "HADIR") {
+      boxKet.classList.add("hidden");
+    } else {
+      boxKet.classList.remove("hidden");
+      if (jenis === "DINAS LUAR") {
+        labelAlasan.innerText = "Tujuan & Lokasi Dinas Luar:";
+        opsiFotoIzin.classList.add("hidden");
+        hint.innerText = "* Setelah menekan tombol di atas, kamera swafoto lokasi tugas akan terbuka untuk dikirim ke Admin.";
+      } else {
+        labelAlasan.innerText = "Alasan Izin / Keterangan Sakit:";
+        opsiFotoIzin.classList.remove("hidden");
+        hint.innerText = "* Permintaan akan langsung dikirim ke Admin untuk disetujui.";
+      }
+    }
     perbaruiStatusKartuWaktu();
+  }
+
+  function ajukanKeAdmin() {
+    const jenis = document.getElementById("jenisAbsen").value;
+    const ket = document.getElementById("inputKeterangan").value.trim();
+
+    if (statusAbsenHariIni) {
+      return alert(`Anda sudah mencatat ${statusAbsenHariIni.jenis} hari ini (Status: ${statusAbsenHariIni.approval}).`);
+    }
+    if (!ket) {
+      return alert(`Harap isi kolom ${jenis === "DINAS LUAR" ? "Tujuan Dinas Luar" : "Alasan Izin / Sakit"} terlebih dahulu!`);
+    }
+
+    if (jenis === "DINAS LUAR") {
+      tipeAbsenAktif = "MASUK";
+      document.getElementById("judulModalKamera").innerText = "Swafoto Bukti Dinas Luar";
+      document.getElementById("modalKamera").classList.remove("hidden");
+      ulangFoto();
+
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+        .then(stream => {
+          streamKamera = stream;
+          document.getElementById("video").srcObject = stream;
+        })
+        .catch(() => {
+          alert("Izin kamera ditolak! Harap izinkan akses kamera.");
+          tutupModalKamera();
+        });
+    } else if (jenis === "IZIN/SAKIT") {
+      const fileInput = document.getElementById("fileFotoIzin");
+      tipeAbsenAktif = "MASUK";
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          fotoBase64 = e.target.result;
+          kirimPermintaanIzinLangsung();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        fotoBase64 = "";
+        kirimPermintaanIzinLangsung();
+      }
+    }
+  }
+
+  async function kirimPermintaanIzinLangsung() {
+    const jenis = document.getElementById("jenisAbsen").value;
+    const ket = document.getElementById("inputKeterangan").value.trim();
+    const btn = document.getElementById("btnKirimPermintaanAdmin");
+
+    btn.disabled = true;
+    btn.innerText = "⏳ Mengirim Permintaan ke Admin...";
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "submitPresensi",
+          tipe: "MASUK",
+          nama: currentUser.nama,
+          jabatan: currentUser.jabatan,
+          jenis: jenis,
+          lat: userLat || 0,
+          lng: userLng || 0,
+          jarak: jarakMeter || 0,
+          keterangan: ket,
+          fotoBase64: fotoBase64
+        })
+      });
+      const result = await res.json();
+      alert(result.message);
+      if (result.success) muatStatusDanNotif(currentUser.nama);
+    } catch (e) {
+      alert("Gagal mengirim permintaan ke Admin.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "📩 Kirim Permintaan ke Admin";
+    }
   }
 
   function deteksiGPS() {
@@ -691,15 +831,20 @@
 
   function bukaKameraAbsen(tipe) {
     const jenis = document.getElementById("jenisAbsen").value;
-    const ket = document.getElementById("inputKeterangan").value.trim();
     const waktu = cekAturanWaktu();
 
     if (tipe === "MASUK") {
+      if (jenis !== "HADIR") {
+        return alert("Silakan tekan tombol biru '📩 Kirim Permintaan ke Admin' di bagian Keterangan di bawah.");
+      }
       if (statusAbsenHariIni && statusAbsenHariIni.jamMasuk && statusAbsenHariIni.jamMasuk !== "-") {
         return alert("Anda sudah melakukan absen masuk hari ini pada pukul " + statusAbsenHariIni.jamMasuk + " WIB.");
       }
-      if (jenis === "HADIR" && waktu.lewatBatasMasuk) {
+      if (waktu.lewatBatasMasuk) {
         return alert("⛔ ABSEN MASUK DITOLAK!\n\nWaktu sudah melewati pukul 08.30 WIB. Anda tidak dapat melakukan absen masuk lagi.");
+      }
+      if (jarakMeter > kantorConfig.radius) {
+        return alert(`Anda berada ${Math.round(jarakMeter)}m dari Kantor Desa. Silakan mendekat ke kantor atau ubah Keterangan menjadi Dinas Luar.`);
       }
     }
 
@@ -710,13 +855,9 @@
       if (waktu.belumJamPulang) {
         return alert(`🔒 ABSEN PULANG BELUM DIBUKA!\n\nBelum memasuki jadwal pulang kerja (${waktu.labelJamPulang}).`);
       }
-    }
-
-    if (jenis === "HADIR" && jarakMeter > kantorConfig.radius) {
-      return alert(`Anda berada ${Math.round(jarakMeter)}m dari Kantor Desa. Silakan mendekat ke kantor atau ubah pilihan Keterangan menjadi Dinas Luar.`);
-    }
-    if (jenis !== "HADIR" && !ket) {
-      return alert("Harap isi kolom Keterangan terlebih dahulu sebelum mengambil foto absen!");
+      if (jarakMeter > kantorConfig.radius) {
+        return alert(`Anda berada ${Math.round(jarakMeter)}m dari Kantor Desa. Silakan mendekat ke radius kantor untuk absen pulang.`);
+      }
     }
 
     tipeAbsenAktif = tipe;
@@ -778,7 +919,7 @@
     const btn = document.getElementById("btnKirimFinal");
 
     btn.disabled = true;
-    btn.innerText = "⏳ Menyimpan ke Google Drive...";
+    btn.innerText = "⏳ Menyimpan ke Server Desa...";
 
     try {
       const res = await fetch(GAS_URL, {
@@ -804,7 +945,7 @@
       alert("Gagal mengirim data.");
     } finally {
       btn.disabled = false;
-      btn.innerText = "✅ Kirim Presensi ke Drive";
+      btn.innerText = "✅ Kirim ke Server Desa";
     }
   }
 
@@ -831,13 +972,14 @@
 
     const elDL = document.getElementById("listPendingDL");
     elDL.innerHTML = data.pendingDL.length === 0
-      ? "<p style='color:#166534; font-size:0.85rem;'>✅ Tidak ada pengajuan Dinas Luar yang tertunda.</p>"
+      ? "<p style='color:#166534; font-size:0.85rem;'>✅ Tidak ada pengajuan Dinas Luar atau Izin/Sakit yang tertunda.</p>"
       : data.pendingDL.map(item => `
         <div class="admin-card">
-          <strong>${item.nama}</strong> (${item.jabatan})<br/>
+          <span style="background:#DBEAFE; color:#1E40AF; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:6px;">${item.jenis}</span><br/>
+          <strong style="display:inline-block; margin-top:4px;">${item.nama}</strong> (${item.jabatan})<br/>
           <small>📅 ${item.tanggal} | ⏰ ${item.jam} WIB</small>
           <p style="margin:6px 0;">📝 <em>${item.keterangan}</em></p>
-          <a href="${item.foto}" target="_blank" style="color:var(--biru-sungai); font-weight:600;">🖼️ Lihat Foto Bukti di Drive</a>
+          ${item.foto && item.foto !== "-" ? `<a href="${item.foto}" target="_blank" style="color:var(--biru-sungai); font-weight:600;">🖼️ Lihat Foto Lampiran di Drive</a>` : ""}
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
             <button class="btn btn-primary btn-sm" onclick="prosesDL('${item.idLog}', 'DISETUJUI')">✅ Setujui</button>
             <button class="btn btn-danger btn-sm" onclick="prosesDL('${item.idLog}', 'DITOLAK')">❌ Tolak</button>
@@ -855,10 +997,10 @@
         <div class="admin-card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
             <strong>${l.nama}</strong><br/>
-            <small>${l.tanggal} (${l.hari}) • <b>${l.jenis}</b></small><br/>
+            <small>${l.tanggal} (${l.hari}) • <b>${l.jenis}</b> (${l.approval})</small><br/>
             <small style="color:#475569;">Masuk: ${l.jamMasuk} (${l.statusMasuk}) | Pulang: ${l.jamPulang}</small><br/>
             <small style="color:#64748B;">Ket: ${l.keterangan}</small>
-            ${l.fotoMasuk !== "-" ? `<br/><a href="${l.fotoMasuk}" target="_blank" style="font-size:0.75rem; color:var(--biru-sungai);">[Foto Masuk]</a>` : ""}
+            ${l.fotoMasuk !== "-" ? `<br/><a href="${l.fotoMasuk}" target="_blank" style="font-size:0.75rem; color:var(--biru-sungai);">[Foto Masuk/Bukti]</a>` : ""}
             ${l.fotoPulang !== "-" ? ` <a href="${l.fotoPulang}" target="_blank" style="font-size:0.75rem; color:var(--biru-sungai);">[Foto Pulang]</a>` : ""}
           </div>
           <button class="btn-danger btn-sm" style="border:none; cursor:pointer;" onclick="hapusLogAdmin('${l.idLog}')">Hapus</button>
