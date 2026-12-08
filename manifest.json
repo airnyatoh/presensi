@@ -1,0 +1,20 @@
+{
+  "name": "E-Presensi Pemerintah Desa Air Nyatoh",
+  "short_name": "E-Presensi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2E9E27",
+  "icons": [
+    {
+      "src": "logo-pemdes.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo-pemdes.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
