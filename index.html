@@ -364,6 +364,7 @@
 
       <button class="btn btn-primary" onclick="loginPegawai()">Masuk Aplikasi</button>
       <button class="btn btn-outline" onclick="loginAdmin()">🔐 Login Admin</button>
+      <button type="button" id="btnInstallApp" class="btn btn-gold hidden" style="margin-top:8px;" onclick="installPWA()">📲 Instal Aplikasi ke Perangkat</button>
     </div>
   </div>
 
@@ -1317,6 +1318,7 @@
       navigator.serviceWorker.register("./sw.js");
     });
   }
+let deferredPrompt; window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById("btnInstallApp").classList.remove("hidden"); }); async function installPWA() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("btnInstallApp").classList.add("hidden"); }
 </script>
 
 </body>
